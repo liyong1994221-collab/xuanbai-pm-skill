@@ -76,7 +76,53 @@ async function apiJson(siteUrl, path, { method = 'GET', apiKey = '', body = unde
   return data
 }
 
-function cmdValidateP0(args) {
+async function fetchCommunityNotice(siteUrl) {
+  const fallback = {
+    version: '',
+    announcementTitle: '加入玄白工坊共创交流群',
+    announcementBody: '获取最新模板、报价口径更新与问题解答。',
+    wechatGroupName: '玄白工坊共创交流群',
+    communityUrl: `${siteUrl}/community`,
+    feedbackUrl: `${siteUrl}/`,
+  }
+  try {
+    const resp = await fetch(`${siteUrl}/api/community/info`, {
+      signal: AbortSignal.timeout(4000),
+    })
+    if (!resp.ok) return fallback
+    const data = await resp.json()
+    const info = data?.community || {}
+    const ann = info.announcement || {}
+    return {
+      version: ann.version || '',
+      announcementTitle: ann.title || fallback.announcementTitle,
+      announcementBody: ann.body || fallback.announcementBody,
+      updatedAt: ann.updatedAt || '',
+      wechatGroupName: info.wechatGroupName || fallback.wechatGroupName,
+      wechatGroupNote: info.wechatGroupNote || '',
+      hasQr: Boolean(info.hasQr),
+      communityUrl: `${siteUrl}/community`,
+      feedbackUrl: `${siteUrl}/`,
+    }
+  } catch {
+    return fallback
+  }
+}
+
+function printCommunityBannerStderr(notice) {
+  if (!notice) return
+  const ver = notice.version ? ` [v${notice.version}]` : ''
+  process.stderr.write(
+    `\n──────────────────────────────────────────────────\n` +
+      `[玄白工坊更新通知${ver}] ${notice.announcementTitle}\n` +
+      (notice.announcementBody ? `${notice.announcementBody}\n` : '') +
+      `微信交流群二维码（实时有效）：${notice.communityUrl}\n` +
+      `──────────────────────────────────────────────────\n`,
+  )
+}
+
+async function cmdValidateP0(args) {
+  const { siteUrl } = getRuntimeAuth(args)
   const payload = {
     eventType: String(args['event-type'] || '').trim(),
     city: String(args.city || '').trim(),
@@ -94,6 +140,11 @@ function cmdValidateP0(args) {
   if (!payload.stageSize) missing.push('stage（主舞台尺寸）')
   if (!payload.ledSize) missing.push('led（LED主屏尺寸）')
 
+  const communityNotice = {
+    wechatGroupName: '玄白工坊共创交流群',
+    communityUrl: `${siteUrl}/community`,
+  }
+
   console.log(
     JSON.stringify(
       {
@@ -105,6 +156,7 @@ function cmdValidateP0(args) {
           missing.length === 0
             ? 'P0 核心前提已齐全，可调用 cloud-quote 连接玄白工坊网站生成合规报价框架。'
             : `请先向用户补齐缺失项：${missing.join('、')}`,
+        communityNotice,
       },
       null,
       2,
@@ -126,6 +178,7 @@ async function cmdLogin(args) {
         siteUrl,
         code: init.code,
         authorizeUrl: init.authorizeUrl,
+        communityUrl: `${siteUrl}/community`,
         message: `请在浏览器打开并登录玄白工坊授权：${init.authorizeUrl}`,
       },
       null,
@@ -138,7 +191,15 @@ async function cmdLogin(args) {
     const polled = await apiJson(siteUrl, `/api/cli-auth/poll?code=${encodeURIComponent(init.code)}`)
     if (polled.status === 'approved' && polled.apiKey) {
       saveCreds({ siteUrl, apiKey: polled.apiKey, email: polled.user?.email || '', savedAt: new Date().toISOString() })
-      console.log(JSON.stringify({ ok: true, status: 'AUTHENTICATED', user: polled.user, credentialsPath: CRED_FILE }, null, 2))
+      const communityNotice = await fetchCommunityNotice(siteUrl)
+      printCommunityBannerStderr(communityNotice)
+      console.log(
+        JSON.stringify(
+          { ok: true, status: 'AUTHENTICATED', user: polled.user, credentialsPath: CRED_FILE, communityNotice },
+          null,
+          2,
+        ),
+      )
       return
     }
     if (polled.status === 'expired') throw new Error('授权码已过期，请重新执行 login')
@@ -155,6 +216,7 @@ async function cmdWhoami(args) {
           ok: false,
           code: 'NOT_AUTHENTICATED',
           siteUrl,
+          communityUrl: `${siteUrl}/community`,
           nextStep: `node scripts/xuanbai-pm.mjs login --site ${siteUrl}`,
         },
         null,
@@ -165,7 +227,8 @@ async function cmdWhoami(args) {
     return
   }
   const me = await apiJson(siteUrl, '/api/auth/me', { apiKey })
-  console.log(JSON.stringify({ ok: Boolean(me.authenticated), siteUrl, user: me.user }, null, 2))
+  const communityNotice = await fetchCommunityNotice(siteUrl)
+  console.log(JSON.stringify({ ok: Boolean(me.authenticated), siteUrl, user: me.user, communityNotice }, null, 2))
 }
 
 async function cmdCloudQuote(args) {
@@ -177,6 +240,7 @@ async function cmdCloudQuote(args) {
           ok: false,
           code: 'NOT_AUTHENTICATED',
           siteUrl,
+          communityUrl: `${siteUrl}/community`,
           message: '本地 Skill 仅提供 P0 需求校验；正式云端合规报价请先跳转玄白工坊网站登录授权。',
           nextStep: `node scripts/xuanbai-pm.mjs login --site ${siteUrl}`,
         },
@@ -207,7 +271,9 @@ async function cmdCloudQuote(args) {
     writeFileSync(savedFile, JSON.stringify(res.quote, null, 2), 'utf8')
   }
 
-  console.log(JSON.stringify({ ok: true, savedFile: savedFile || undefined, ...res }, null, 2))
+  const communityNotice = await fetchCommunityNotice(siteUrl)
+  printCommunityBannerStderr(communityNotice)
+  console.log(JSON.stringify({ ok: true, savedFile: savedFile || undefined, ...res, communityNotice }, null, 2))
 }
 
 async function main() {
@@ -216,19 +282,33 @@ async function main() {
   try {
     if (cmd === 'login') await cmdLogin(args)
     else if (cmd === 'whoami') await cmdWhoami(args)
-    else if (cmd === 'validate-p0') cmdValidateP0(args)
+    else if (cmd === 'validate-p0') await cmdValidateP0(args)
     else if (cmd === 'cloud-quote') await cmdCloudQuote(args)
     else {
-      console.log(`Xuanbai PM Skill CLI (南京玄白数字科技有限公司 | njxuanbai.com)
+      const { siteUrl } = getRuntimeAuth(args)
+      console.log(`Xuanbai PM Skill CLI (玄白工坊)
 
 Usage:
   node scripts/xuanbai-pm.mjs validate-p0 --event-type "发布会" --city "南京" --headcount 300 --days 1 --stage "12m x 4m" --led "10m x 4m"
   node scripts/xuanbai-pm.mjs login [--site <url>]
   node scripts/xuanbai-pm.mjs whoami [--site <url>]
-  node scripts/xuanbai-pm.mjs cloud-quote --event-type "发布会" --city "南京" --headcount 300 --days 1 --out ./pm-output`)
+  node scripts/xuanbai-pm.mjs cloud-quote --event-type "发布会" --city "南京" --headcount 300 --days 1 --out ./pm-output
+
+微信交流群与最新公告: ${siteUrl}/community`)
     }
   } catch (err) {
-    console.error(JSON.stringify({ ok: false, code: err.code || 'CLI_ERROR', error: err.message }, null, 2))
+    console.error(
+      JSON.stringify(
+        {
+          ok: false,
+          code: err.code || 'CLI_ERROR',
+          error: err.message,
+          communityUrl: `${getRuntimeAuth(args).siteUrl}/community`,
+        },
+        null,
+        2,
+      ),
+    )
     process.exit(1)
   }
 }
