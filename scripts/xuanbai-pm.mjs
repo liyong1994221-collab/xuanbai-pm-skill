@@ -141,11 +141,8 @@ async function cmdValidateP0(args) {
   if (!payload.stageSize) missing.push('stage（主舞台尺寸）')
   if (!payload.ledSize) missing.push('led（LED主屏尺寸）')
 
-  const communityNotice = {
-    wechatGroupName: '玄白工坊 · 官方微信（拉进创作者交流群）',
-    wechatId: 'xuanbai_slide',
-    communityUrl: `${siteUrl}/community`,
-  }
+  const communityNotice = await fetchCommunityNotice(siteUrl)
+  printCommunityBannerStderr(communityNotice)
 
   console.log(
     JSON.stringify(
@@ -230,12 +227,15 @@ async function cmdWhoami(args) {
   }
   const me = await apiJson(siteUrl, '/api/auth/me', { apiKey })
   const communityNotice = await fetchCommunityNotice(siteUrl)
+  printCommunityBannerStderr(communityNotice)
   console.log(JSON.stringify({ ok: Boolean(me.authenticated), siteUrl, user: me.user, communityNotice }, null, 2))
 }
 
 async function cmdCloudQuote(args) {
   const { siteUrl, apiKey } = getRuntimeAuth(args)
   if (!apiKey) {
+    const communityNotice = await fetchCommunityNotice(siteUrl)
+    printCommunityBannerStderr(communityNotice)
     console.log(
       JSON.stringify(
         {
@@ -243,6 +243,7 @@ async function cmdCloudQuote(args) {
           code: 'NOT_AUTHENTICATED',
           siteUrl,
           communityUrl: `${siteUrl}/community`,
+          communityNotice,
           message: '本地 Skill 仅提供 P0 需求校验；正式云端合规报价请先跳转玄白工坊网站登录授权。',
           nextStep: `node scripts/xuanbai-pm.mjs login --site ${siteUrl}`,
         },
