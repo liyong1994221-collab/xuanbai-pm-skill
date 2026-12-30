@@ -1,0 +1,67 @@
+# Xuanbai PM Skill（玄白工坊 · 活动项目经理全链路技能）
+
+> **开源基础骨架 + 云端合规报价引擎**：面向公关活动、发布会、巡展与展厅项目经理的 AI Agent 技能（支持 Claude Code / Cursor / Antigravity / Codex）。
+> 本地免费完成 **P0 七问需求卡核验** 与 **执行 12 件套清单梳理**；真正生成 **合规单层计税对客报价架构、场馆透传/押金隔离、A–I 自检报告与执行包** 时，自动跳转 **Xuanbai Slide（玄白工坊）独立网站** 登录授权并共享积分钱包。
+
+---
+
+## 核心能力分层（免费本地 vs 云端专业版）
+
+| 分层 | 运行位置 | 包含能力 |
+| :--- | :--- | :--- |
+| **免费基础层** | 本地 AI Agent（0 积分） | P0 七问需求卡核查、活动规模基础校验、执行 12 件套检查骨架与报馆注意事项 |
+| **云端专业层** | 玄白工坊网站（按实耗 × 2 积分） | 单层计税报价结构推导、场馆固定费 0 加价透传隔离、施工押金单列不计总价、A–I 九组自检摘要与全套执行排期清单 |
+
+---
+
+## 快速安装（Quick Start）
+
+### 1. 克隆到你的 Agent 技能目录
+
+```bash
+# Antigravity / 通用 Agent
+git clone https://github.com/liyong1994221-collab/xuanbai-pm-skill.git ~/.agents/skills/xuanbai-pm
+
+# Claude Code
+git clone https://github.com/liyong1994221-collab/xuanbai-pm-skill.git ~/.claude/skills/xuanbai-pm
+```
+
+### 2. 登录绑定玄白工坊账号
+
+```bash
+node scripts/xuanbai-pm.mjs login --site https://slide.xuanbaitech.ai
+```
+
+### 3. 本地校验 P0 七问 & 发起云端合规报价
+
+```bash
+# 本地免费校验 P0 七问完整性
+node scripts/xuanbai-pm.mjs validate-p0 --event-type "新品发布会" --city "南京" --headcount 300 --days 1 --stage "12m x 4m" --led "10m x 4m"
+
+# 跳转云端生成合规报价架构与执行包（共享玄白工坊积分）
+node scripts/xuanbai-pm.mjs cloud-quote --event-type "新品发布会" --city "南京" --headcount 300 --days 1 --stage "12m x 4m" --led "10m x 4m" --out ./pm-output
+```
+
+---
+
+## 仓库结构
+
+```text
+xuanbai-pm-skill/
+├── SKILL.md                           # AI Agent 自动识别与调用的核心技能说明
+├── scripts/
+│   └── xuanbai-pm.mjs                 # 零依赖 Node.js 校验与云端桥接 CLI
+├── references/
+│   ├── p0-seven-questions.md          # P0 七问需求核对规范与合规红线
+│   └── exec-pack-checklist.md         # 活动执行 12 件套公开框架清单
+├── LICENSE                            # MIT License
+└── README.md
+```
+
+---
+
+## 关于我们
+
+由 **南京玄白数字科技有限公司（玄白科技 / XUANBAI TECH）** 出品。
+
+**南京玄白数字科技有限公司 ｜ https://njxuanbai.com ｜ 18068830667**
