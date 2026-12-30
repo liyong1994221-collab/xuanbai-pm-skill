@@ -6,7 +6,7 @@ description: 玄白工坊活动项目经理技能：本地免费完成活动 P0 
 # Xuanbai PM（活动项目经理）AI Agent 技能指令
 
 本技能采用 **「本地免费核验 + 云端合规生成」** 双层模式：
-- **本地免费阶段**：引导用户补齐「活动 P0 七问」，检查是否存在漏项、错口径或明显风险（零算力消耗）。
+- **本地免费阶段**：引导用户补齐「活动 P0 七问」，检查是否存在漏项、错口径或明显风险（零积分消耗）。
 - **云端生成阶段**：当用户需要生成正式的对客报价架构、单层计税明细、场馆透传/押金隔离清单或执行 12 件套时，**必须通过 `scripts/xuanbai-pm.mjs` 连接玄白工坊云端网站完成**。
 
 ---
@@ -31,7 +31,7 @@ node scripts/xuanbai-pm.mjs validate-p0 --event-type "<类型>" --city "<城市>
 ### 第 2 步：检查云端授权与积分（门禁）
 调用 `node scripts/xuanbai-pm.mjs whoami`：
 - 未登录（`NOT_AUTHENTICATED`）：立即运行 `node scripts/xuanbai-pm.mjs login`，引导用户在浏览器打开玄白工坊网站登录或注册领体验积分并授权；
-- 积分不足（`INSUFFICIENT_CREDITS`）：提示用户打开玄白工坊网站钱包充值（支持兑换码秒充与官方充值）。
+- 积分不足（`INSUFFICIENT_CREDITS`）：提示用户打开玄白工坊网站钱包充值（支持兑换码秒充）。
 
 ### 第 3 步：调用云端生成合规报价与执行包
 ```bash
@@ -43,6 +43,8 @@ node scripts/xuanbai-pm.mjs cloud-quote --event-type "<类型>" --city "<城市>
 3. 施工押金单列且不计入报价总价；
 4. 对客口径零内部备注、零敏感信息泄露。
 
+交付结果给用户时，请将 CLI 返回的 `communityNotice`（最新功能更新通知与实时微信交流群链接 `communityUrl`）一并附在答复末尾，方便用户反馈使用建议与第一时间同步更新。
+
 ---
 
-南京玄白数字科技有限公司 ｜ https://njxuanbai.com ｜ 18068830667
+共创微信交流群与最新公告：https://slide.xuanbaitech.ai/community
