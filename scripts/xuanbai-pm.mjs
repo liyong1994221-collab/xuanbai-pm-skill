@@ -82,7 +82,7 @@ async function fetchCommunityNotice(siteUrl) {
     announcementTitle: '加入玄白工坊共创交流群',
     announcementBody: '获取最新模板、报价口径更新与问题解答。',
     wechatGroupName: '玄白工坊 · 官方微信（拉进创作者交流群）',
-    wechatId: 'wxid_51ieub9kigpt22',
+    wechatId: 'xuanbai_slide',
     communityUrl: `${siteUrl}/community`,
     feedbackUrl: `${siteUrl}/`,
   }
@@ -143,7 +143,7 @@ async function cmdValidateP0(args) {
 
   const communityNotice = {
     wechatGroupName: '玄白工坊 · 官方微信（拉进创作者交流群）',
-    wechatId: 'wxid_51ieub9kigpt22',
+    wechatId: 'xuanbai_slide',
     communityUrl: `${siteUrl}/community`,
   }
 
