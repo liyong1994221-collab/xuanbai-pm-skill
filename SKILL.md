@@ -47,4 +47,4 @@ node scripts/xuanbai-pm.mjs cloud-quote --event-type "<类型>" --city "<城市>
 
 ---
 
-官方微信（扫码或搜微信号 `xuanbai_slide`，备注「玄白工坊」拉进创作者交流群）：https://slide.xuanbaitech.ai/community
+官方微信（扫码或搜微信号 `xuanbai_slide`，备注「玄白工坊」拉进创作者交流群）：https://xuanbaislide.com/community
