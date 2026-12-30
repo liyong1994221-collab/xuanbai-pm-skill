@@ -29,8 +29,12 @@ git clone https://github.com/liyong1994221-collab/xuanbai-pm-skill.git ~/.claude
 ### 2. 登录绑定玄白工坊账号
 
 ```bash
-node scripts/xuanbai-pm.mjs login --site https://slide.xuanbaitech.ai
+node scripts/xuanbai-pm.mjs login --site https://xuanbaislide.com
 ```
+
+> **也支持 0 安装远程 MCP / OpenAPI 接入**：
+> - **WorkBuddy / Cherry Studio / Trae / Cursor / Cline / Claude Code**：直接添加远程 Streamable HTTP MCP `https://xuanbaislide.com/mcp`（Header 填 `Authorization: Bearer xb_live_...`），即可调用 `xuanbai_pm_quote`、`xuanbai_generate_deck` 等全部 5 个工具。
+> - **扣子（Coze.cn → 豆包）/ Dify / 阿里百炼 / 腾讯元器**：直接导入 OpenAPI Schema `https://xuanbaislide.com/openapi.json`。
 
 ### 3. 本地校验 P0 七问 & 发起云端合规报价
 
@@ -69,5 +73,5 @@ xuanbai-pm-skill/
 </p>
 
 - **微信号**：`xuanbai_slide`（支持微信直接搜索或扫码添加，备注「玄白工坊」拉进交流群）
-- **实时微信名片与最新公告**：https://slide.xuanbaitech.ai/community
+- **实时微信名片与最新公告**：https://xuanbaislide.com/community
 - **在线提交改进建议**：登录玄白工坊工作台点击底部「问题与建议反馈」，被采纳的建议将自动获赠积分奖励。
