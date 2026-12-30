@@ -91,17 +91,16 @@ async function fetchCommunityNotice(siteUrl) {
     })
     if (!resp.ok) return fallback
     const data = await resp.json()
-    const info = data?.community || {}
-    const ann = info.announcement || {}
+    const ann = data?.announcement || {}
     return {
       version: ann.version || '',
       announcementTitle: ann.title || fallback.announcementTitle,
       announcementBody: ann.body || fallback.announcementBody,
       updatedAt: ann.updatedAt || '',
-      wechatGroupName: info.wechatGroupName || fallback.wechatGroupName,
-      wechatGroupNote: info.wechatGroupNote || '',
-      hasQr: Boolean(info.hasQr),
-      communityUrl: `${siteUrl}/community`,
+      wechatGroupName: data.groupName || fallback.wechatGroupName,
+      wechatGroupNote: data.inviteNote || '',
+      hasQr: Boolean(data.hasQr),
+      communityUrl: data.communityUrl || `${siteUrl}/community`,
       feedbackUrl: `${siteUrl}/`,
     }
   } catch {
