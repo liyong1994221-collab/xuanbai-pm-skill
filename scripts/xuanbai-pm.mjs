@@ -81,7 +81,8 @@ async function fetchCommunityNotice(siteUrl) {
     version: '',
     announcementTitle: '加入玄白工坊共创交流群',
     announcementBody: '获取最新模板、报价口径更新与问题解答。',
-    wechatGroupName: '玄白工坊共创交流群',
+    wechatGroupName: '玄白工坊 · 官方微信（拉进创作者交流群）',
+    wechatId: 'wxid_51ieub9kigpt22',
     communityUrl: `${siteUrl}/community`,
     feedbackUrl: `${siteUrl}/`,
   }
@@ -98,6 +99,7 @@ async function fetchCommunityNotice(siteUrl) {
       announcementBody: ann.body || fallback.announcementBody,
       updatedAt: ann.updatedAt || '',
       wechatGroupName: data.groupName || fallback.wechatGroupName,
+      wechatId: data.wechatId || fallback.wechatId,
       wechatGroupNote: data.inviteNote || '',
       hasQr: Boolean(data.hasQr),
       communityUrl: data.communityUrl || `${siteUrl}/community`,
@@ -115,7 +117,7 @@ function printCommunityBannerStderr(notice) {
     `\n──────────────────────────────────────────────────\n` +
       `[玄白工坊更新通知${ver}] ${notice.announcementTitle}\n` +
       (notice.announcementBody ? `${notice.announcementBody}\n` : '') +
-      `微信交流群二维码（实时有效）：${notice.communityUrl}\n` +
+      `官方微信（扫码加好友拉进交流群）：${notice.communityUrl}${notice.wechatId ? `  |  微信号：${notice.wechatId}` : ''}\n` +
       `──────────────────────────────────────────────────\n`,
   )
 }
@@ -140,7 +142,8 @@ async function cmdValidateP0(args) {
   if (!payload.ledSize) missing.push('led（LED主屏尺寸）')
 
   const communityNotice = {
-    wechatGroupName: '玄白工坊共创交流群',
+    wechatGroupName: '玄白工坊 · 官方微信（拉进创作者交流群）',
+    wechatId: 'wxid_51ieub9kigpt22',
     communityUrl: `${siteUrl}/community`,
   }
 
